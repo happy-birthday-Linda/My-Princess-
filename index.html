@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>عيد ميلادك 🤍</title>
+
+<!-- ============================================================
+     FONTS
+     Aref Ruqaa   -> elegant Arabic display (name, headlines)
+     Amiri        -> classic Arabic body serif (letter, narration)
+     Cormorant Garamond -> refined italic Latin accent (EN lines)
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+
+<style>
+/* =====================================================================
+   DESIGN TOKENS
+   A single, disciplined palette shared by every scene. Nothing outside
+   this list should be introduced later — consistency is the luxury.
+   ===================================================================== */
+:root{
+  --black:        #05060a;   /* base void */
+  --navy-deep:    #080e22;   /* deep sky */
+  --navy:         #101a3e;   /* mid sky */
+  --navy-soft:    #1a2856;   /* lit sky near moon */
+  --gold:         #d4af6a;   /* primary gold */
+  --gold-light:   #f4e3b2;   /* hot gold / highlight */
+  --gold-deep:    #a3773c;   /* shadowed gold */
+  --wine:         #6e1b28;   /* dark wine red */
+  --rose:         #9c2d3c;   /* rose accent */
+  --rose-light:   #d1697a;   /* light rose */
+  --cream:        #f7ecd7;   /* soft cream text */
+  --cream-dim:    #d8c9a8;   /* dimmed cream */
+
+  --ease-lux:     cubic-bezier(.22,.61,.18,1);
+  --ease-soft:    cubic-bezier(.45,0,.2,1);
+}
+
+/* =====================================================================
+   RESET / BASE
+   ===================================================================== */
+*, *::before, *::after{ box-sizing: border-box; }
+html, body{
+  margin:0; padding:0; width:100%; height:100%;
+  background: var(--black);
+  overflow:hidden;
+  font-family:'Amiri', serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action: manipulation;
+}
+img, canvas{ display:block; }
+
+/* Respect reduced-motion users: calm the page without breaking it */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.2s !important; }
+}
+
+#app{ position:fixed; inset:0; width:100%; height:100%; }
+
+/* =====================================================================
+   LAYERED SKY
+   Three canvases stacked for parallax depth + one glow layer + fog.
+   Rendering all stars on one canvas keeps draw calls low (perf on
+   Android): each canvas is only repainted, never re-created.
+   ===================================================================== */
+#sky-glow{
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 78% 14%, rgba(244,227,178,.16) 0%, rgba(244,227,178,0) 60%),
+    radial-gradient(circle at 18% 88%, rgba(110,27,40,.30) 0%, rgba(110,27,40,0) 55%),
+    radial-gradient(circle at 85% 92%, rgba(209,105,122,.18) 0%, rgba(209,105,122,0) 50%),
+    linear-gradient(180deg, var(--navy-deep) 0%, var(--black) 70%, #020204 100%);
+  animation: glowBreathe 10s ease-in-out infinite;
+}
+@keyframes glowBreathe{ 0%,100%{ opacity:.8; } 50%{ opacity:1; } }
+
+#stars-far, #stars-mid, #stars-near{ position:fixed; inset:0; z-index:1; pointer-events:none; }
+#fog-canvas{ position:fixed; inset:0; z-index:2; pointer-events:none; opacity:.55; mix-blend-mode:screen; }
+#dust-canvas{ position:fixed; inset:0; z-index:2; pointer-events:none; }
+
+#vignette{
+  position:fixed; inset:0; z-index:3; pointer-events:none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 40%, rgba(4,2,6,.55) 100%);
+}
+#grain{
+  position:fixed; inset:0; z-index:4; pointer-events:none; opacity:.035; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#flash-layer{
+  position:fixed; inset:0; z-index:45; pointer-events:none;
+  background:#fff; opacity:0;
+}
+
+/* =====================================================================
+   BEGIN OVERLAY
+   ===================================================================== */
+#begin-overlay{
+  position:fixed; inset:0; z-index:60; background:#000;
+  display:flex; align-items:center; justify-content:center; flex-direction:column; gap:26px;
+  cursor:pointer;
+  transition: opacity 1.2s var(--ease-soft);
+}
+#begin-overlay .seal-emblem{
+  width:64px; height:64px; border-radius:50%;
+  background: radial-gradient(circle at 34% 30%, var(--gold-light), var(--gold) 55%, var(--gold-deep) 100%);
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; color:#2a1a08;
+  box-shadow:0 0 30px rgba(212,175,106,.55), 0 0 70px rgba(212,175,106,.25);
+  animation: emblemPulse 2.4s ease-in-out infinite;
+}
+@keyframes emblemPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.1); } }
+#begin-overlay p{
+  color: var(--gold-light); font-family:'Amiri', serif; font-size:17px; letter-spacing:2px; opacity:.8;
+}
+#begin-overlay span.sub{ display:block; margin-top:6px; font-size:12px; opacity:.55; letter-spacing:3px; }
+
+/* =====================================================================
+   SCENE FRAMEWORK
+   ===================================================================== */
+.scene{
+  position:fixed; inset:0; z-index:5;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; padding:6vh 6vw;
+  opacity:0; visibility:hidden;
+  transform: scale(1.04);
+  filter: blur(6px);
+  transition: opacity 1.8s var(--ease-lux), transform 1.8s var(--ease-lux), filter 1.8s var(--ease-lux);
+}
+.scene.active{ opacity:1; visibility:visible; pointer-events:auto; transform:scale(1); filter:blur(0); }
+.scene:not(.active){ pointer-events:none; }
+.scene.leaving{ opacity:0; transform:scale(.97); filter:blur(8px); }
+
+/* =====================================================================
+   SCENE 1 — INTRO
+   ===================================================================== */
+#scene-intro{ position:relative; }
+
+/* ---------------------------------------------------------------------
+   TEXT SAFE ZONE
+   A dedicated overlay layer that sits between the sky and the text.
+   It does three jobs at once:
+     1. Visually — a soft, blurred glass panel with a dark gradient
+        core that guarantees contrast under the Arabic lines, with a
+        feathered elliptical edge so it never reads as a hard box.
+     2. Structurally — its own bounding box is read by the JS star/dust
+        renderers (see "SAFE ZONE" section in the JS below) so particles
+        fade out as they approach it, instead of ever rendering on
+        top of / directly behind the letters.
+     3. Responsively — sized in vw/vh + clamp() so the protected area
+        scales correctly from small phones to tablets.
+   ===================================================================== */
+#text-safe-panel{
+  position:absolute;
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(92vw, 640px);
+  height:min(52vh, 400px);
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 50%, rgba(3,3,7,.62) 0%, rgba(3,3,7,.42) 45%, rgba(3,3,7,0) 78%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 45%, transparent 82%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 50%, #000 45%, transparent 82%);
+  opacity:0;
+  transition: opacity 1.6s var(--ease-soft);
+  z-index:1;
+}
+#text-safe-panel.show{ opacity:1; }
+
+/* ---------------------------------------------------------------------
+   Star + text now live in ONE normal-flow flex column instead of two
+   independently absolute-positioned elements. That guarantees a fixed
+   vertical gap between them at every screen size — the star can never
+   drift down into the text (or vice versa) the way two separate "top:
+   26%" / "top:56%" percentages could on short or narrow phones.
+   --------------------------------------------------------------------- */
+#intro-content{
+  position:relative; z-index:2;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:clamp(20px, 4vh, 36px);
+  width:min(86vw, 560px);
+}
+#opening-star{
+  position:relative; /* normal flow — no top/left/transform-position */
+  font-size:28px; color:var(--gold-light); opacity:0;
+  transform:scale(.6);
+  text-shadow:
+    0 0 10px rgba(4,3,2,.9),
+    0 0 22px var(--gold-light),
+    0 0 46px var(--gold),
+    0 2px 6px rgba(0,0,0,.6);
+  transition: opacity 2.2s var(--ease-soft), transform 2.2s var(--ease-soft);
+}
+#opening-star.show{ opacity:1; transform:scale(1); }
+
+/* the two lines cross-fade in the exact same slot, below the star */
+.lines-wrap{
+  position:relative; width:100%;
+  min-height:clamp(120px, 24vw, 180px); /* reserves room for two wrapped lines at any width */
+}
+#scene-intro .line{
+  position:absolute; inset:0; margin:auto;
+  display:flex; align-items:center; justify-content:center;
+  width:100%; font-size:clamp(20px,3.4vw,32px); color:var(--cream);
+  opacity:0; line-height:2; letter-spacing:.4px;
+  transform:translateY(8px);
+  /* layered glow: a tight dark contact-shadow for crisp edges, a soft
+     cream halo for the cinematic glow, and a deep drop-shadow so the
+     line stays legible even over the brightest part of the sky */
+  text-shadow:
+    0 1px 3px rgba(0,0,0,.85),
+    0 0 14px rgba(4,3,2,.75),
+    0 0 26px rgba(247,236,215,.4),
+    0 0 46px rgba(247,236,215,.2);
+  transition: opacity 2.4s var(--ease-soft), transform 2.4s var(--ease-soft);
+}
+#scene-intro .line.show{ opacity:1; transform:translateY(0); }
+
+/* =====================================================================
+   SCENE 2 — MOON / ROSES / GIFT
+   ===================================================================== */
+#moon-wrap{ position:absolute; top:9%; right:9%; width:100px; height:100px; opacity:0; transition:opacity 3s var(--ease-soft); }
+#moon-wrap.show{ opacity:1; }
+#moon{
+  position:absolute; inset:0; border-radius:50%;
+  background: radial-gradient(circle at 32% 28%, #fffdf6, var(--gold-light) 52%, var(--gold-deep) 100%);
+  box-shadow:
+    0 0 50px 14px rgba(244,227,178,.4),
+    0 0 110px 40px rgba(244,227,178,.18),
+    0 0 190px 76px rgba(212,175,106,.09);
+  animation: moonBreathe 7s ease-in-out infinite;
+}
+@keyframes moonBreathe{
+  0%,100%{ box-shadow:0 0 50px 14px rgba(244,227,178,.4), 0 0 110px 40px rgba(244,227,178,.18), 0 0 190px 76px rgba(212,175,106,.09); }
+  50%{ box-shadow:0 0 62px 20px rgba(244,227,178,.55), 0 0 130px 50px rgba(244,227,178,.25), 0 0 210px 86px rgba(212,175,106,.13); }
+}
+#moon::before{
+  content:''; position:absolute; top:22%; left:18%; width:16px; height:16px; border-radius:50%;
+  background:rgba(163,119,60,.25); box-shadow:32px 22px 0 -4px rgba(163,119,60,.2), 14px 42px 0 -6px rgba(163,119,60,.16);
+}
+.rose-fall{
+  position:absolute; top:-8%; font-size:20px; color:var(--rose-light); opacity:.85; pointer-events:none;
+  filter: drop-shadow(0 0 8px rgba(110,27,40,.5));
+  animation-timing-function: ease-in-out; animation-iteration-count:1;
+}
+.gift-btn{
+  margin-top:44vh; font-family:'Amiri', serif; font-size:clamp(17px,2.4vw,21px);
+  color:#241407; background:linear-gradient(135deg, var(--gold-light), var(--gold));
+  border:none; border-radius:40px; padding:16px 42px; cursor:pointer;
+  box-shadow:0 0 26px rgba(212,175,106,.5), 0 8px 20px rgba(0,0,0,.45);
+  opacity:0; transform:translateY(16px);
+  transition: opacity 1.4s var(--ease-soft), transform 1.4s var(--ease-soft);
+  animation: pulseBtn 2.8s ease-in-out infinite;
+}
+.gift-btn.show{ opacity:1; transform:translateY(0); }
+@keyframes pulseBtn{
+  0%,100%{ box-shadow:0 0 18px rgba(212,175,106,.42), 0 8px 20px rgba(0,0,0,.4); }
+  50%{ box-shadow:0 0 36px rgba(212,175,106,.8), 0 8px 24px rgba(0,0,0,.5); }
+}
+
+/* =====================================================================
+   SCENE 3 — ENVELOPE / LETTER
+   ===================================================================== */
+/* This scene's content (envelope + expanded letter card) is taller than
+   the moon/roses/hearts scenes, so unlike the rest of the app it is
+   aligned toward the TOP of the viewport instead of dead-center. That
+   raises the whole envelope+letter block as one piece, leaving room
+   below for the continue button to land fully on-screen on short
+   Android displays — no scaling, resizing, or scrolling involved. */
+#scene-letter{ justify-content:flex-start; padding-top:4vh; }
+
+#envelope-wrap{
+  position:relative; width:min(80vw,340px); height:min(60vw,230px);
+  opacity:0; transform:scale(.88) translateY(10px);
+  transition: opacity 1.4s var(--ease-lux), transform 1.4s var(--ease-lux);
+  perspective:1000px;
+}
+#envelope-wrap.show{ opacity:1; transform:scale(1) translateY(0); }
+
+.envelope-body{
+  position:absolute; inset:0; border-radius:8px;
+  background:linear-gradient(160deg,#f7ecd7,#e3d3ac);
+  box-shadow:0 14px 46px rgba(0,0,0,.6), inset 0 0 0 1px rgba(212,175,106,.35);
+}
+.envelope-shade{
+  position:absolute; inset:0; border-radius:8px;
+  background:linear-gradient(200deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.14) 100%);
+}
+.flap{
+  position:absolute; top:0; left:0; width:100%; height:54%;
+  background:linear-gradient(155deg,#f4e6c6,#d3bd8c);
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top center; transform-style:preserve-3d;
+  transition: transform 1.5s cubic-bezier(.6,-.25,.3,1.28);
+  border-radius:8px 8px 0 0; z-index:3;
+  box-shadow: inset 0 -6px 14px rgba(0,0,0,.08);
+}
+.flap.open{ transform:rotateX(178deg); }
+.seal{
+  position:absolute; top:37%; left:50%; transform:translate(-50%,-50%);
+  width:48px; height:48px; border-radius:50%;
+  background:radial-gradient(circle at 35% 28%, var(--rose-light), var(--wine) 72%);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--gold-light); font-size:20px; z-index:4;
+  box-shadow:0 4px 12px rgba(0,0,0,.45), inset 0 0 6px rgba(0,0,0,.3);
+  transition: opacity .6s var(--ease-soft), transform .6s var(--ease-lux);
+}
+.seal.melt{ opacity:0; transform:translate(-50%,-50%) scale(.3) rotate(25deg); }
+
+#letter-card{
+  position:absolute; top:6%; left:50%; transform:translate(-50%,18px) scale(.94);
+  width:96%; max-height:0; overflow:hidden;
+  background:
+    repeating-linear-gradient(180deg, rgba(212,175,106,.03) 0px, rgba(212,175,106,0) 2px, rgba(212,175,106,0) 26px),
+    linear-gradient(180deg,#fffaf0,#f2e6c8);
+  border-radius:10px; border:1px solid rgba(163,119,60,.35);
+  box-shadow:0 22px 64px rgba(0,0,0,.55), inset 0 0 0 6px rgba(255,255,255,.35);
+  opacity:0;
+  transition: opacity 1s var(--ease-soft), transform 1s var(--ease-lux), max-height 1.3s var(--ease-soft);
+  z-index:2;
+}
+#letter-card.open{ opacity:1; transform:translate(-50%,-42px) scale(1); max-height:80vh; overflow-y:auto; }
+#letter-card::before, #letter-card::after{ content:'✦'; position:absolute; color:var(--gold-deep); font-size:14px; opacity:.6; z-index:3; }
+#letter-card::before{ top:10px; right:12px; }
+#letter-card::after{ top:10px; left:12px; }
+
+/* ---------------------------------------------------------------------
+   SCROLL CUE — lets her know there's still more letter below.
+   Sits as the last child of the scrollable #letter-card and uses a
+   negative top margin equal to its own height so it visually overlaps
+   the tail end of the content. That makes position:sticky do exactly
+   the right thing on its own: it hovers pinned near the bottom edge
+   while there's still content left to scroll through, then naturally
+   settles into place (and fades out) once she nears the true end,
+   right as the continue button comes into reach. No JS positioning math
+   needed — only a small scroll listener toggles it on/off.
+   --------------------------------------------------------------------- */
+.letter-scroll-cue{
+  position:sticky; bottom:2px;
+  margin-top:-54px; height:54px;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2px;
+  pointer-events:none; z-index:6;
+  opacity:0; transition:opacity .45s ease;
+}
+.letter-scroll-cue::before{
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(to bottom, rgba(242,230,200,0), rgba(242,230,200,.97) 68%);
+}
+.letter-scroll-cue.show{ opacity:1; }
+.letter-scroll-cue .cue-arrow{
+  position:relative; font-size:17px; color:var(--wine);
+  animation:cueBounce 1.6s ease-in-out infinite;
+}
+.letter-scroll-cue .cue-text{
+  position:relative; font-family:'Amiri', serif; font-size:12px; color:var(--gold-deep);
+  letter-spacing:.3px; padding-bottom:4px;
+}
+@keyframes cueBounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(5px); } }
+
+/* golden shine sweep across the open letter */
+.shine-sweep{
+  position:absolute; top:0; left:-60%; width:40%; height:100%;
+  background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,250,230,.55) 50%, rgba(255,255,255,0) 100%);
+  transform:skewX(-18deg);
+  animation: sweepAcross 3.2s ease-in-out .4s 1;
+  pointer-events:none;
+}
+@keyframes sweepAcross{ 0%{ left:-60%; } 100%{ left:140%; } }
+
+#letter-text{
+  position:relative; padding:40px 26px 22px;
+  color:#3a2c18; font-size:clamp(14px,2vw,17px); line-height:2.3; text-align:center;
+}
+#letter-text .typed-line{
+  display:block; margin:0 auto 4px; white-space:pre-wrap; min-height:1.4em;
+}
+#letter-text .typed-line .caret{
+  display:inline-block; width:2px; margin-inline-start:2px; background:var(--wine);
+  animation:caretBlink .8s steps(1) infinite;
+}
+@keyframes caretBlink{ 50%{ opacity:0; } }
+#letter-text .signoff{
+  display:block; margin-top:22px; font-family:'Cormorant Garamond', serif; font-style:italic; font-weight:600;
+  color:var(--wine); font-size:clamp(18px,2.4vw,23px); letter-spacing:.5px;
+  opacity:0; transition: opacity 1.4s var(--ease-soft);
+}
+#letter-text .signoff.show{ opacity:1; }
+
+.continue-btn{
+  margin-top:26px; font-family:'Amiri', serif; font-size:15px; color:var(--gold-light);
+  background:transparent; border:1px solid rgba(244,227,178,.5); border-radius:30px;
+  padding:10px 26px; cursor:pointer; opacity:0;
+  transition: opacity 1s var(--ease-soft), background .3s ease, transform .3s ease;
+}
+.continue-btn.show{ opacity:.9; }
+.continue-btn:hover{ background:rgba(244,227,178,.12); transform:translateY(-2px); }
+.continue-btn:active{ transform:translateY(0); }
+.continue-btn.on-letter{ display:block; margin:26px auto 6px; color:var(--wine); border-color:rgba(110,27,40,.4); }
+.continue-btn.on-letter:hover{ background:rgba(110,27,40,.08); }
+
+/* =====================================================================
+   SCENE 4 — FIREWORKS / TITLE / NAME
+   ===================================================================== */
+#fireworks-canvas{ position:absolute; inset:0; width:100%; height:100%; }
+#hb-title{
+  font-family:'Cormorant Garamond', serif; font-style:italic; font-weight:600;
+  font-size:clamp(38px,7.6vw,70px); color:var(--gold-light);
+  text-shadow:0 0 34px rgba(244,227,178,.6);
+  opacity:0; transform:scale(.7) translateY(10px);
+  transition: opacity 1s var(--ease-soft), transform 1s var(--ease-lux);
+  z-index:2;
+}
+#hb-title.show{ opacity:1; transform:scale(1) translateY(0); }
+#her-name{
+  margin-top:18px; opacity:0; transform:translateY(14px);
+  transition: opacity 1.4s var(--ease-soft), transform 1.4s var(--ease-soft);
+  z-index:2; display:flex; flex-direction:column; align-items:center; gap:10px;
+}
+#her-name.show{ opacity:1; transform:translateY(0); }
+#her-name .name-sub{
+  font-family:'Cormorant Garamond', serif; font-style:italic; font-weight:500;
+  font-size:clamp(15px,3vw,22px); color:var(--cream);
+  letter-spacing:.5px;
+  text-shadow:0 0 18px rgba(247,236,215,.3);
+}
+#her-name .name-main{
+  font-family:'Aref Ruqaa', serif; font-weight:700;
+  font-size:clamp(26px,5.6vw,46px); color:transparent;
+  background:linear-gradient(110deg, var(--gold-deep) 20%, var(--gold-light) 45%, #fffdf0 50%, var(--gold-light) 55%, var(--gold-deep) 80%);
+  background-size:250% 100%; -webkit-background-clip:text; background-clip:text;
+}
+#her-name.show .name-main{ animation: shimmerName 5s linear infinite; }
+@keyframes shimmerName{ 0%{ background-position:200% 0; } 100%{ background-position:-50% 0; } }
+
+/* =====================================================================
+   SCENE 5 — COUNTER (glass card)
+   ===================================================================== */
+.counter-card{
+  position:relative;
+  background:linear-gradient(180deg, rgba(26,40,86,.42), rgba(8,14,34,.6));
+  border:1px solid rgba(212,175,106,.4); border-radius:22px;
+  padding:40px 32px; max-width:430px; width:88vw;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow:0 0 70px rgba(212,175,106,.15), inset 0 0 34px rgba(212,175,106,.06), 0 20px 60px rgba(0,0,0,.5);
+  overflow:hidden;
+}
+.counter-card::before{
+  content:''; position:absolute; inset:-2px; border-radius:22px; padding:1px;
+  background:linear-gradient(120deg, rgba(244,227,178,.5), transparent 30%, transparent 70%, rgba(244,227,178,.5));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity:.6; pointer-events:none;
+}
+.counter-label{ font-family:'Amiri', serif; color:var(--cream); font-size:16px; margin:0 0 6px; }
+.counter-date{ font-family:'Cormorant Garamond', serif; font-style:italic; color:var(--gold-light); font-size:15px; margin:0 0 18px; letter-spacing:1px; }
+.counter-digits{
+  font-family:'Cormorant Garamond', serif; font-weight:600; color:var(--cream);
+  font-size:clamp(19px,4vw,27px); letter-spacing:1px; margin-bottom:26px;
+  text-shadow:0 0 16px rgba(247,236,215,.25);
+}
+.counter-digits .num{ display:inline-block; transition: transform .35s var(--ease-lux); }
+.counter-footer{ font-family:'Amiri', serif; font-style:italic; color:var(--rose-light); font-size:16px; margin-top:6px; }
+.divider-heart{ color:var(--gold); margin:14px 0; font-size:14px; opacity:.7; }
+
+/* =====================================================================
+   SCENE 6 — INTERACTIVE HEARTS
+   ===================================================================== */
+#scene-hearts p.hint{ color:var(--cream); font-size:15px; opacity:.75; position:absolute; top:14%; letter-spacing:.5px; }
+.spawned-particle{ position:fixed; pointer-events:none; z-index:30; will-change:transform, opacity; }
+
+/* =====================================================================
+   SCENE 7 — ENDING
+   ===================================================================== */
+#scene-ending .line{
+  color:var(--cream); font-size:clamp(19px,3vw,27px); opacity:0; margin:7px 0;
+  text-shadow:0 0 18px rgba(247,236,215,.2);
+  transition: opacity 1.8s var(--ease-soft), transform 1.8s var(--ease-soft);
+  transform:translateY(6px);
+}
+#scene-ending .line.show{ opacity:1; transform:translateY(0); }
+#final-eng{
+  font-family:'Cormorant Garamond', serif; font-style:italic; font-weight:600;
+  font-size:clamp(22px,4.2vw,34px); color:var(--gold-light); margin-top:28px; opacity:0;
+  text-shadow:0 0 26px rgba(244,227,178,.5);
+  transition: opacity 2.2s var(--ease-soft);
+  animation: glowFinal 3s ease-in-out infinite;
+}
+#final-eng.show{ opacity:1; }
+@keyframes glowFinal{ 0%,100%{ text-shadow:0 0 14px rgba(244,227,178,.4); } 50%{ text-shadow:0 0 36px rgba(244,227,178,.8); } }
+
+#blackout{
+  position:fixed; inset:0; z-index:55; background:#000; opacity:0; pointer-events:none;
+  transition: opacity 3.5s ease;
+}
+#blackout.show{ opacity:1; pointer-events:auto; }
+
+/* small screens: keep breathing room */
+@media (max-width:380px){
+  .counter-card{ padding:30px 20px; }
+  .gift-btn{ padding:14px 32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= BEGIN OVERLAY ================= -->
+<div id="begin-overlay">
+  <div class="seal-emblem">🤍</div>
+  <p>المسي الشاشة لتبدأ<span class="sub">T O U C H&nbsp; T O &nbsp;B E G I N</span></p>
+</div>
+
+<div id="app">
+  <!-- ================= LAYERED SKY ================= -->
+  <div id="sky-glow"></div>
+  <canvas id="stars-far"></canvas>
+  <canvas id="stars-mid"></canvas>
+  <canvas id="stars-near"></canvas>
+  <canvas id="fog-canvas"></canvas>
+  <canvas id="dust-canvas"></canvas>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="flash-layer"></div>
+
+  <!-- ================= SCENE 1 : INTRO ================= -->
+  <section class="scene" id="scene-intro">
+    <div id="text-safe-panel"></div>
+    <div id="intro-content">
+      <div id="opening-star">✦</div>
+      <div class="lines-wrap">
+        <div class="line" id="line1">هناك يوم واحد في السنة...<br>يكون أجمل من كل الأيام.</div>
+        <div class="line" id="line2">لأن في هذا اليوم... وُلدتِ أنتِ.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 2 : MOON / ROSES / GIFT ================= -->
+  <section class="scene" id="scene-stars">
+    <div id="moon-wrap"><div id="moon"></div></div>
+    <div id="roses-container"></div>
+    <button class="gift-btn" id="gift-btn">❤️ افتحي هديتك</button>
+  </section>
+
+  <!-- ================= SCENE 3 : ENVELOPE / LETTER ================= -->
+  <section class="scene" id="scene-letter">
+    <div id="envelope-wrap">
+      <div class="envelope-body"></div>
+      <div class="envelope-shade"></div>
+      <div class="seal" id="seal">🤍</div>
+      <div class="flap" id="flap"></div>
+      <div id="letter-card">
+        <div id="letter-text"><!-- typed lines injected by JS --></div>
+        <div class="letter-scroll-cue" id="scroll-cue">
+          <span class="cue-arrow">⌄</span>
+          <span class="cue-text">مرّري للأسفل لإكمال القراءة</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCENE 4 : FIREWORKS / NAME ================= -->
+  <section class="scene" id="scene-fireworks">
+    <canvas id="fireworks-canvas"></canvas>
+    <div id="hb-title">🎂 Happy Birthday</div>
+    <div id="her-name">
+      <span class="name-sub">For The Girl Who Owns My Heart</span>
+      <span class="name-main">❤️🎉 Linda 🎉❤️</span>
+    </div>
+    <button class="continue-btn" id="fw-continue">استمرار ←</button>
+  </section>
+
+  <!-- ================= SCENE 5 : COUNTER ================= -->
+  <section class="scene" id="scene-counter">
+    <div class="counter-card">
+      <p class="counter-label">منذ أن دخلتِ حياتي</p>
+      <p class="counter-date">02 / 2025</p>
+      <div class="counter-digits" id="since-counter">—</div>
+      <div class="divider-heart">🤍</div>
+      <p class="counter-label">إلى ليلة عيد ميلادك</p>
+      <p class="counter-date">03 / 08 / 2026</p>
+      <div class="counter-digits" id="until-counter">—</div>
+      <p class="counter-footer">I still love you more 🤍</p>
+    </div>
+    <button class="continue-btn" id="counter-continue">استمرار ←</button>
+  </section>
+
+  <!-- ================= SCENE 6 : HEARTS ================= -->
+  <section class="scene" id="scene-hearts">
+    <p class="hint">المسي الشاشة ليخرج المزيد من القلوب 🌹</p>
+    <button class="continue-btn" id="hearts-continue" style="margin-top:40vh;">استمرار ←</button>
+  </section>
+
+  <!-- ================= SCENE 7 : ENDING ================= -->
+  <section class="scene" id="scene-ending">
+    <div class="line" id="e1">إذا كان لي أمنية واحدة...</div>
+    <div class="line" id="e2">فسأختاركِ أنتِ...</div>
+    <div class="line" id="e3">في كل حياة...</div>
+    <div class="line" id="e4">وفي كل زمان...</div>
+    <div class="line" id="e5">وفي كل مرة. ❤️</div>
+    <div id="final-eng">I Love You Forever my daughter 🤍</div>
+  </section>
+
+  <div id="blackout"></div>
+</div>
+
+<!-- ============================================================
+     AUDIO — files are referenced only, never embedded.
+     Drop matching files next to index.html to enable sound:
+       background.mp3   ambient bed, loops softly from the first tap
+       open.mp3          envelope / seal opening moment
+       fireworks.mp3     scene 4 burst moment
+       heartbeat.mp3     scene 6 touch interaction
+     Missing files fail silently (see SoundBox below) so the page
+     never breaks if audio isn't provided.
+     ============================================================ -->
+<audio id="audio-bg" src="background.mp3" preload="auto" loop></audio>
+<audio id="audio-open" src="open.mp3" preload="auto"></audio>
+<audio id="audio-fireworks" src="fireworks.mp3" preload="auto"></audio>
+<audio id="audio-heartbeat" src="heartbeat.mp3" preload="auto"></audio>
+
+<audio id="bgMusic" autoplay loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+document.addEventListener("click", function () {
+    const music = document.getElementById("bgMusic");
+
+    music.volume = 0.35;
+
+    music.play().catch(() => {});
+}, { once: true });
+</script>
+
+<script>
+/* =========================================================================
+   ROMANTIC BIRTHDAY — CINEMATIC EDITION
+   Single-file, dependency-free implementation.
+   Sections below:
+     1. SoundBox           – safe audio wrapper (never throws if files absent)
+     2. Sky renderer       – parallax stars, fog, drifting gold dust, shooting stars
+     3. Scene controller   – fade/blur/scale transitions between the 7 scenes
+     4. Scene 1            – intro lines
+     5. Scene 2            – moon + falling roses + gift button
+     6. Scene 3            – envelope, wax seal, typewriter letter, shine sweep
+     7. Scene 4            – premium canvas fireworks + title + name + vibration
+     8. Scene 5            – live countdown / count-up glass card
+     9. Scene 6            – touch-spawned hearts / roses / sparkles with physics
+    10. Scene 7             – ending + fade to black
+   ========================================================================= */
+
+/* ---------------------------------------------------------------------
+   1. SOUNDBOX
+   Wraps <audio> playback so a missing/blocked file never breaks the
+   experience — every call is wrapped in try/catch + a swallowed promise
+   rejection (autoplay policies on Android Chrome reject silently).
+   --------------------------------------------------------------------- */
+const SoundBox = {
+  els: {
+    bg: document.getElementById('audio-bg'),
+    open: document.getElementById('audio-open'),
+    fireworks: document.getElementById('audio-fireworks'),
+    heartbeat: document.getElementById('audio-heartbeat'),
+  },
+  unlocked: false,
+  unlock(){
+    // Called once on the very first user gesture so later programmatic
+    // play() calls are allowed by mobile browsers.
+    if(this.unlocked) return;
+    this.unlocked = true;
+    Object.values(this.els).forEach(a=>{
+      if(!a) return;
+      a.volume = a === this.els.bg ? 0.35 : 0.6;
+    });
+    this.play('bg');
+  },
+  play(name){
+    const a = this.els[name];
+    if(!a) return;
+    try{
+      a.currentTime = (name === 'bg') ? a.currentTime : 0;
+      const p = a.play();
+      if(p && p.catch) p.catch(()=>{ /* autoplay blocked or file missing — ignore */ });
+    }catch(e){ /* no-op: missing file, decode error, etc. */ }
+  }
+};
+
+/* small helper: vibrate if supported (Android) */
+function vibrate(pattern){
+  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
+
+/* ---------------------------------------------------------------------
+   2. SKY RENDERER — three parallax star layers + fog + gold dust +
+   shooting stars. Each canvas is sized once and reused; particle
+   counts are tuned down on smaller / lower-DPR screens for 60fps.
+   --------------------------------------------------------------------- */
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+const perfScale = (window.innerWidth * window.innerHeight) > (720*1400) ? 0.7 : 1; // ease off on big canvases
+
+/* ---------------------------------------------------------------------
+   SAFE ZONE
+   Rather than raise a z-index, every particle renderer (stars, dust,
+   shooting stars) asks "how close am I to the protected text area?"
+   and fades itself out smoothly before it ever reaches it. The zone
+   is read live from #text-safe-panel's bounding box, so it always
+   matches the panel exactly and adapts to any screen size on resize.
+   safeZone.active is only true while scene 1 is on screen.
+   --------------------------------------------------------------------- */
+const safeZone = { active:false, cx:0, cy:0, rx:1, ry:1 };
+function updateSafeZoneRect(){
+  const panel = document.getElementById('text-safe-panel');
+  if(!panel) return;
+  const r = panel.getBoundingClientRect();
+  safeZone.cx = r.left + r.width/2;
+  safeZone.cy = r.top + r.height/2;
+  // slightly larger than the visible panel so particles clear the
+  // blurred edge too, not just the hard box
+  safeZone.rx = (r.width/2) * 1.12;
+  safeZone.ry = (r.height/2) * 1.12;
+}
+window.addEventListener('resize', updateSafeZoneRect);
+
+/**
+ * Returns a 0..1 multiplier for a particle at (x,y): 1 = fully visible,
+ * 0 = fully suppressed inside the safe zone, with a soft feathered
+ * transition in between so nothing pops in/out abruptly.
+ */
+function safeZoneFactor(x, y){
+  if(!safeZone.active) return 1;
+  const dx = (x - safeZone.cx) / safeZone.rx;
+  const dy = (y - safeZone.cy) / safeZone.ry;
+  const d = Math.sqrt(dx*dx + dy*dy); // elliptical distance, 0 at center, 1 at edge
+  const featherStart = 0.78; // begin fading back in a bit before the true edge
+  if(d >= 1) return 1;
+  if(d <= featherStart) return 0;
+  return (d - featherStart) / (1 - featherStart);
+}
+
+function makeLayer(canvasId, opts){
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize(){
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function seed(count){
+    stars = [];
+    for(let i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*window.innerWidth,
+        y: Math.random()*window.innerHeight,
+        r: opts.minR + Math.random()*(opts.maxR-opts.minR),
+        baseAlpha: 0.35 + Math.random()*0.55,
+        tw: 0.006 + Math.random()*0.02,
+        phase: Math.random()*Math.PI*2,
+        driftX: (Math.random()-0.5) * opts.drift
+      });
+    }
+  }
+  function grow(target){
+    const need = target - stars.length;
+    for(let i=0;i<need;i++){
+      stars.push({
+        x: Math.random()*window.innerWidth,
+        y: Math.random()*window.innerHeight,
+        r: opts.minR + Math.random()*(opts.maxR-opts.minR),
+        baseAlpha: 0.35 + Math.random()*0.55,
+        tw: 0.006 + Math.random()*0.02,
+        phase: Math.random()*Math.PI*2,
+        driftX: (Math.random()-0.5) * opts.drift
+      });
+    }
+  }
+  function draw(t){
+    ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+    for(const s of stars){
+      const x = (s.x + t*0.01*s.driftX) % window.innerWidth;
+      const px = x < 0 ? x + window.innerWidth : x;
+      const zone = safeZoneFactor(px, s.y);
+      if(zone <= 0) continue; // fully inside the protected text area — skip entirely
+      const a = Math.max(0, Math.min(1, s.baseAlpha + Math.sin(t*s.tw + s.phase)*0.28)) * zone;
+      ctx.beginPath();
+      ctx.arc(px, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(247,236,215,${a})`;
+      ctx.fill();
+    }
+  }
+  resize();
+  seed(Math.round(opts.count * perfScale));
+  window.addEventListener('resize', ()=>{ resize(); });
+  return { draw, grow };
+}
+
+const layerFar  = makeLayer('stars-far',  { count:70,  minR:0.3, maxR:0.9, drift:1,  });
+const layerMid  = makeLayer('stars-mid',  { count:50,  minR:0.6, maxR:1.4, drift:3,  });
+const layerNear = makeLayer('stars-near', { count:30,  minR:1.0, maxR:2.0, drift:6,  });
+
+function skyLoop(t){
+  layerFar.draw(t*0.6);
+  layerMid.draw(t*0.8);
+  layerNear.draw(t);
+  requestAnimationFrame(skyLoop);
+}
+requestAnimationFrame(skyLoop);
+
+function growSky(mult){
+  layerFar.grow(Math.round(70*mult*perfScale));
+  layerMid.grow(Math.round(50*mult*perfScale));
+  layerNear.grow(Math.round(30*mult*perfScale));
+}
+
+/* ---- soft drifting fog bands ---- */
+const fogCanvas = document.getElementById('fog-canvas');
+const fctx2 = fogCanvas.getContext('2d');
+let fogBands = [];
+function resizeFog(){
+  fogCanvas.width = window.innerWidth * dpr;
+  fogCanvas.height = window.innerHeight * dpr;
+  fogCanvas.style.width = window.innerWidth+'px';
+  fogCanvas.style.height = window.innerHeight+'px';
+  fctx2.setTransform(dpr,0,0,dpr,0,0);
+}
+function seedFog(){
+  fogBands = [];
+  const n = Math.round(4 * perfScale) + 2;
+  for(let i=0;i<n;i++){
+    fogBands.push({
+      x: Math.random()*window.innerWidth,
+      y: window.innerHeight*0.5 + Math.random()*window.innerHeight*0.5,
+      w: 300 + Math.random()*260,
+      h: 60 + Math.random()*50,
+      speed: 0.010 + Math.random()*0.015,
+      alpha: 0.05 + Math.random()*0.05
+    });
+  }
+}
+resizeFog(); seedFog();
+window.addEventListener('resize', ()=>{ resizeFog(); seedFog(); });
+function fogLoop(t){
+  fctx2.clearRect(0,0,window.innerWidth, window.innerHeight);
+  for(const b of fogBands){
+    const x = (b.x + t*b.speed) % (window.innerWidth + b.w) - b.w;
+    const grad = fctx2.createRadialGradient(x,b.y,0, x,b.y,b.w);
+    grad.addColorStop(0, `rgba(212,175,106,${b.alpha})`);
+    grad.addColorStop(1, 'rgba(212,175,106,0)');
+    fctx2.fillStyle = grad;
+    fctx2.beginPath();
+    fctx2.ellipse(x,b.y,b.w,b.h,0,0,Math.PI*2);
+    fctx2.fill();
+  }
+  requestAnimationFrame(fogLoop);
+}
+requestAnimationFrame(fogLoop);
+
+/* ---- floating golden dust motes (canvas, not DOM, for perf) ---- */
+const dustCanvas = document.getElementById('dust-canvas');
+const dctx = dustCanvas.getContext('2d');
+let dustMotes = [];
+function resizeDust(){
+  dustCanvas.width = window.innerWidth * dpr;
+  dustCanvas.height = window.innerHeight * dpr;
+  dustCanvas.style.width = window.innerWidth+'px';
+  dustCanvas.style.height = window.innerHeight+'px';
+  dctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function seedDust(){
+  dustMotes = [];
+  const n = Math.round(26 * perfScale);
+  for(let i=0;i<n;i++){
+    dustMotes.push({
+      x: Math.random()*window.innerWidth,
+      y: Math.random()*window.innerHeight,
+      r: 1 + Math.random()*1.6,
+      vy: -(0.15 + Math.random()*0.25),
+      vx: (Math.random()-0.5)*0.2,
+      alpha: 0.2 + Math.random()*0.35,
+      phase: Math.random()*Math.PI*2
+    });
+  }
+}
+resizeDust(); seedDust();
+window.addEventListener('resize', ()=>{ resizeDust(); seedDust(); });
+function dustLoop(t){
+  dctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+  for(const m of dustMotes){
+    m.y += m.vy; m.x += m.vx + Math.sin(t*0.001 + m.phase)*0.15;
+    if(m.y < -10){ m.y = window.innerHeight + 10; m.x = Math.random()*window.innerWidth; }
+    const zone = safeZoneFactor(m.x, m.y);
+    if(zone <= 0) continue;
+    dctx.beginPath();
+    dctx.arc(m.x, m.y, m.r, 0, Math.PI*2);
+    dctx.fillStyle = `rgba(244,227,178,${m.alpha * zone})`;
+    dctx.shadowBlur = 6; dctx.shadowColor = 'rgba(244,227,178,.8)';
+    dctx.fill();
+  }
+  dctx.shadowBlur = 0;
+  requestAnimationFrame(dustLoop);
+}
+requestAnimationFrame(dustLoop);
+
+/* ---- occasional shooting stars streaking the upper sky ---- */
+function shootingStar(){
+  const startX = Math.random()*window.innerWidth*0.6;
+  const startY = Math.random()*window.innerHeight*0.28;
+  const s = document.createElement('div');
+  s.style.cssText = `position:fixed;left:${startX}px;top:${startY}px;width:2px;height:2px;border-radius:50%;
+    background:#fdf8ee;box-shadow:0 0 8px 2px rgba(253,248,238,.9);z-index:3;pointer-events:none;
+    transition:transform 1.1s ease-out, opacity 1.1s ease-out;`;
+  document.body.appendChild(s);
+  requestAnimationFrame(()=>{
+    s.style.transform = `translate(${280+Math.random()*160}px, ${170+Math.random()*90}px)`;
+    s.style.opacity = '0';
+  });
+  setTimeout(()=>s.remove(), 1300);
+}
+setInterval(()=>{ if(!safeZone.active && Math.random() < 0.55) shootingStar(); }, 4600);
+
+/* screen flash helper — used by fireworks + seal opening for punctuation */
+function screenFlash(strength=0.35, dur=260){
+  const layer = document.getElementById('flash-layer');
+  layer.style.transition = 'none';
+  layer.style.opacity = String(strength);
+  requestAnimationFrame(()=>{
+    layer.style.transition = `opacity ${dur}ms ease-out`;
+    layer.style.opacity = '0';
+  });
+}
+
+/* ---------------------------------------------------------------------
+   3. SCENE CONTROLLER
+   --------------------------------------------------------------------- */
+const SCENES = ['scene-intro','scene-stars','scene-letter','scene-fireworks','scene-counter','scene-hearts','scene-ending'];
+function showScene(id){
+  SCENES.forEach(s=>{
+    const el = document.getElementById(s);
+    if(s === id) return;
+    el.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+}
+
+document.getElementById('begin-overlay').addEventListener('click', beginExperience, { once:true });
+document.getElementById('begin-overlay').addEventListener('touchstart', beginExperience, { once:true });
+
+function beginExperience(){
+  SoundBox.unlock();
+  const overlay = document.getElementById('begin-overlay');
+  overlay.style.opacity = '0';
+  setTimeout(()=>{ overlay.style.display = 'none'; }, 1000);
+  runScene1();
+}
+
+/* ---------------------------------------------------------------------
+   4. SCENE 1 — INTRO
+   --------------------------------------------------------------------- */
+function runScene1(){
+  showScene('scene-intro');
+  updateSafeZoneRect();
+  safeZone.active = true;
+
+  const panel = document.getElementById('text-safe-panel');
+  const star = document.getElementById('opening-star');
+  const l1 = document.getElementById('line1');
+  const l2 = document.getElementById('line2');
+  setTimeout(()=>panel.classList.add('show'), 150);
+  setTimeout(()=>star.classList.add('show'), 300);
+  setTimeout(()=>l1.classList.add('show'), 2000);
+  setTimeout(()=>l1.classList.remove('show'), 5600);
+  setTimeout(()=>star.classList.remove('show'), 6000);
+  setTimeout(()=>l2.classList.add('show'), 6400);
+  setTimeout(()=>l2.classList.remove('show'), 9900);
+  setTimeout(()=>panel.classList.remove('show'), 10200);
+  setTimeout(()=>{ safeZone.active = false; }, 10650);
+  setTimeout(runScene2, 10700);
+}
+
+/* ---------------------------------------------------------------------
+   5. SCENE 2 — MOON / ROSES / GIFT
+   --------------------------------------------------------------------- */
+function spawnFallingRose(container){
+  const rose = document.createElement('div');
+  rose.className = 'rose-fall';
+  rose.textContent = '🌹';
+  const startX = Math.random()*94;
+  const driftX = (Math.random()-0.5) * 60;
+  const rot = 140 + Math.random()*220;
+  const dur = 9 + Math.random()*7;
+  rose.style.left = startX + 'vw';
+  rose.style.fontSize = (15+Math.random()*15)+'px';
+  rose.style.setProperty('--rot', rot+'deg');
+  container.appendChild(rose);
+
+  // JS-driven keyframes so each rose gets a unique natural sway
+  const anim = rose.animate([
+    { transform:'translateY(-8vh) translateX(0) rotate(0deg)', opacity:0 },
+    { transform:`translateY(30vh) translateX(${driftX*0.4}px) rotate(${rot*0.4}deg)`, opacity:0.9, offset:0.15 },
+    { transform:`translateY(70vh) translateX(${driftX}px) rotate(${rot*0.75}deg)`, opacity:0.75, offset:0.65 },
+    { transform:`translateY(112vh) translateX(${driftX*1.3}px) rotate(${rot}deg)`, opacity:0 }
+  ], { duration: dur*1000, easing:'ease-in-out' });
+  anim.onfinish = ()=>rose.remove();
+}
+let roseInterval;
+function runScene2(){
+  showScene('scene-stars');
+  growSky(1.7);
+  setTimeout(()=>document.getElementById('moon-wrap').classList.add('show'), 400);
+  const container = document.getElementById('roses-container');
+  roseInterval = setInterval(()=>spawnFallingRose(container), 650);
+  setTimeout(()=>document.getElementById('gift-btn').classList.add('show'), 2200);
+}
+document.getElementById('gift-btn').addEventListener('click', ()=>{
+  clearInterval(roseInterval);
+  runScene3();
+});
+
+/* ---------------------------------------------------------------------
+   6. SCENE 3 — ENVELOPE + WAX SEAL + TYPEWRITER LETTER
+   --------------------------------------------------------------------- */
+// Original letter content, preserved exactly — split into natural lines
+// for the typewriter reveal. The sign-off is animated separately.
+const LETTER_LINES = [
+  'إلى الفتاة التي غيّرت عالمي...',
+  '',
+  'ربما لا أستطيع أن أصف لكِ كل ما أشعر به...',
+  'لأن اللغة مهما كانت جميلة... ستبقى عاجزة أمام ما يسكن قلبي.',
+  '',
+  'منذ عرفتك...',
+  'أصبحت الأيام أجمل... والابتسامة أسهل... والحياة أخف...',
+  '',
+  'أنتِ لستِ مجرد شخص أحببته...',
+  'أنتِ المكان الذي يرتاح فيه قلبي... والأمان الذي كنت أبحث عنه طوال حياتي.',
+  '',
+  'في عيد ميلادك...',
+  'لا أتمنى لكِ فقط سنة سعيدة...',
+  'بل أتمنى أن أكون جزءًا من كل سنواتك القادمة.',
+  '',
+  'وأن أراكِ تبتسمين كل صباح... لأن ابتسامتك بالنسبة لي... حياة كاملة.',
+  '',
+  'أحبك...',
+  'أكثر مما تستطيع الكلمات أن تشرح...',
+  'وأكثر مما تستطيع النجوم أن تُحصي...',
+  'وأكثر مما يستطيع الزمن أن يغيّر.',
+  '',
+  'كل عام وأنتِ أجمل هدية منحها الله لي.'
+];
+
+function typeLetter(container, lines, onDone){
+  let li = 0;
+  function nextLine(){
+    if(li >= lines.length){ onDone && onDone(); return; }
+    const text = lines[li];
+    const p = document.createElement('span');
+    p.className = 'typed-line';
+    container.appendChild(p);
+
+    if(text === ''){
+      // blank line = paragraph breathing room, no typing needed
+      p.style.minHeight = '0.6em';
+      li++;
+      setTimeout(nextLine, 180);
+      return;
+    }
+
+    const caret = document.createElement('span');
+    caret.className = 'caret';
+    caret.textContent = '\u00A0';
+
+    let ci = 0;
+    const speed = 32; // ms per character — natural handwriting pace
+    (function typeChar(){
+      if(ci <= text.length){
+        p.textContent = text.slice(0, ci);
+        p.appendChild(caret);
+        ci++;
+        setTimeout(typeChar, speed);
+      } else {
+        caret.remove();
+        li++;
+        setTimeout(nextLine, 260);
+      }
+    })();
+  }
+  nextLine();
+}
+
+function runScene3(){
+  showScene('scene-letter');
+  const wrap = document.getElementById('envelope-wrap');
+  setTimeout(()=>wrap.classList.add('show'), 200);
+  setTimeout(()=>{
+    SoundBox.play('open');
+    document.getElementById('seal').classList.add('melt');
+    document.getElementById('flap').classList.add('open');
+    screenFlash(0.12, 500);
+  }, 1600);
+  setTimeout(()=>{
+    const card = document.getElementById('letter-card');
+    card.classList.add('open');
+    const textEl = document.getElementById('letter-text');
+    const cue = document.getElementById('scroll-cue');
+    textEl.innerHTML = '';
+
+    // golden shine sweep once the letter is visible
+    const shine = document.createElement('div');
+    shine.className = 'shine-sweep';
+    textEl.appendChild(shine);
+
+    // Shows the "keep scrolling" cue whenever there's more letter below
+    // the visible area, and hides it once she's close enough to the
+    // bottom that the continue button is within reach. Re-checked on
+    // every scroll, and on an interval while the letter is still being
+    // typed out (since its scrollable height keeps growing).
+    function updateScrollCue(){
+      const scrollable = card.scrollHeight > card.clientHeight + 4;
+      const distanceToBottom = card.scrollHeight - card.scrollTop - card.clientHeight;
+      cue.classList.toggle('show', scrollable && distanceToBottom > 24);
+    }
+    card.addEventListener('scroll', updateScrollCue, { passive:true });
+    const cueTicker = setInterval(updateScrollCue, 350);
+    requestAnimationFrame(()=>requestAnimationFrame(updateScrollCue));
+
+    typeLetter(textEl, LETTER_LINES, ()=>{
+      const signoff = document.createElement('span');
+      signoff.className = 'signoff';
+      signoff.innerHTML = '❤️ Happy Birthday My Princess ❤️';
+      textEl.appendChild(signoff);
+      requestAnimationFrame(()=>signoff.classList.add('show'));
+
+      const btn = document.createElement('button');
+      btn.className = 'continue-btn on-letter show';
+      btn.id = 'letter-continue';
+      btn.textContent = 'استمرار ←';
+      btn.addEventListener('click', ()=>{
+        clearInterval(cueTicker);
+        card.removeEventListener('scroll', updateScrollCue);
+        runScene4();
+      });
+      // Appended to the card itself (after the scroll cue), not inside
+      // the typed text — so the cue's fade-out overlay only ever sits
+      // over the tail of the letter's own text, never over the button.
+      card.appendChild(btn);
+
+      // The letter can run longer than the visible card height, so the
+      // continue button would otherwise land below the fold and require
+      // the user to discover it by scrolling. Bring it smoothly into
+      // view instead, the moment it appears.
+      setTimeout(()=>{
+        btn.scrollIntoView({ behavior:'smooth', block:'center' });
+        setTimeout(updateScrollCue, 700);
+      }, 500);
+    });
+  }, 2300);
+}
+
+/* ---------------------------------------------------------------------
+   7. SCENE 4 — PREMIUM FIREWORKS + TITLE + NAME
+   Particles carry velocity, gravity, drag, spark trails and glow —
+   not flat circles. A radial gradient core plus a fading trail line
+   gives each spark visible motion.
+   --------------------------------------------------------------------- */
+const fwCanvas = document.getElementById('fireworks-canvas');
+const fctx = fwCanvas.getContext('2d');
+let fwParticles = [];
+let fwRunning = false;
+
+function resizeFw(){
+  fwCanvas.width = window.innerWidth * dpr;
+  fwCanvas.height = window.innerHeight * dpr;
+  fwCanvas.style.width = window.innerWidth + 'px';
+  fwCanvas.style.height = window.innerHeight + 'px';
+  fctx.setTransform(dpr,0,0,dpr,0,0);
+}
+resizeFw();
+window.addEventListener('resize', resizeFw);
+
+const FW_PALETTES = [
+  ['#f4e3b2', '#d4af6a', '#fffdf5'],
+  ['#d1697a', '#f4e3b2', '#fdf8ee'],
+  ['#e3d3ac', '#d4af6a', '#fffaf0'],
+  ['#f7ecd7', '#a3773c', '#f4e3b2']
+];
+
+function launchFirework(){
+  const x = Math.random()*window.innerWidth*0.76 + window.innerWidth*0.12;
+  const y = Math.random()*window.innerHeight*0.38 + window.innerHeight*0.08;
+  const palette = FW_PALETTES[Math.floor(Math.random()*FW_PALETTES.length)];
+  const count = Math.round(56 * perfScale);
+
+  // rising trail before the burst
+  const riseFrom = { x, y: window.innerHeight + 20 };
+  fwParticles.push({
+    kind:'rise', x:riseFrom.x, y:riseFrom.y, tx:x, ty:y,
+    t:0, dur: 46, color: palette[0]
+  });
+
+  setTimeout(()=>{
+    screenFlash(0.06, 220);
+    for(let i=0;i<count;i++){
+      const angle = (Math.PI*2*i)/count + Math.random()*0.12;
+      const speed = Math.random()*3.2 + 1.5;
+      fwParticles.push({
+        kind:'spark',
+        x, y,
+        vx: Math.cos(angle)*speed,
+        vy: Math.sin(angle)*speed,
+        color: palette[i % palette.length],
+        size: 1.1 + Math.random()*1.5,
+        life: 70 + Math.random()*34,
+        age: 0,
+        trail: []
+      });
+    }
+  }, 480);
+}
+
+function fwLoop(){
+  if(!fwRunning) return;
+  fctx.fillStyle = 'rgba(5,6,10,0.2)';
+  fctx.fillRect(0,0,window.innerWidth, window.innerHeight);
+
+  fwParticles.forEach(p=>{
+    if(p.kind === 'rise'){
+      p.t++;
+      const k = p.t / p.dur;
+      const cx = p.x + (p.tx - p.x)*k;
+      const cy = p.y + (p.ty - p.y)*k;
+      fctx.beginPath();
+      fctx.arc(cx, cy, 2, 0, Math.PI*2);
+      fctx.fillStyle = p.color;
+      fctx.shadowBlur = 10; fctx.shadowColor = p.color;
+      fctx.fill();
+      return;
+    }
+    // spark trail
+    p.trail.push({ x:p.x, y:p.y });
+    if(p.trail.length > 6) p.trail.shift();
+
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.02; p.vx *= 0.99;
+    p.age++;
+    const alpha = Math.max(0, 1 - p.age/p.life);
+
+    // trail line
+    fctx.beginPath();
+    for(let i=0;i<p.trail.length;i++){
+      const pt = p.trail[i];
+      if(i===0) fctx.moveTo(pt.x, pt.y); else fctx.lineTo(pt.x, pt.y);
+    }
+    fctx.strokeStyle = p.color;
+    fctx.globalAlpha = alpha*0.4;
+    fctx.lineWidth = p.size*0.8;
+    fctx.stroke();
+
+    // glowing core
+    fctx.globalAlpha = alpha;
+    fctx.beginPath();
+    fctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    fctx.fillStyle = p.color;
+    fctx.shadowBlur = 9; fctx.shadowColor = p.color;
+    fctx.fill();
+  });
+
+  fctx.shadowBlur = 0; fctx.globalAlpha = 1;
+  fwParticles = fwParticles.filter(p => p.kind === 'rise' ? p.t < p.dur : (1 - p.age/p.life) > 0);
+  requestAnimationFrame(fwLoop);
+}
+
+let fwSpawnInterval;
+function runScene4(){
+  showScene('scene-fireworks');
+  fctx.fillStyle = '#05060a';
+  fctx.fillRect(0,0,window.innerWidth, window.innerHeight);
+  fwRunning = true;
+  requestAnimationFrame(fwLoop);
+  SoundBox.play('fireworks');
+  vibrate([40,60,40,60,80]);
+  launchFirework();
+  fwSpawnInterval = setInterval(launchFirework, 850);
+  setTimeout(()=>document.getElementById('hb-title').classList.add('show'), 500);
+  setTimeout(()=>document.getElementById('her-name').classList.add('show'), 1700);
+  setTimeout(()=>document.getElementById('fw-continue').classList.add('show'), 3400);
+}
+document.getElementById('fw-continue').addEventListener('click', ()=>{
+  clearInterval(fwSpawnInterval);
+  fwRunning = false;
+  runScene5();
+});
+
+/* ---------------------------------------------------------------------
+   8. SCENE 5 — LIVE COUNTER (glass card)
+   --------------------------------------------------------------------- */
+let counterTimer;
+function animateNumberSwap(el, text){
+  // subtle scale-pulse whenever the seconds digit changes, for a
+  // "living" feel instead of a flat text update.
+  el.style.transform = 'scale(1.05)';
+  el.textContent = text;
+  requestAnimationFrame(()=>{ el.style.transform = 'scale(1)'; });
+}
+function runScene5(){
+  showScene('scene-counter');
+  const sinceDate = new Date('2025-02-01T00:00:00');
+  const untilDate = new Date('2026-08-03T00:00:00');
+  const sinceEl = document.getElementById('since-counter');
+  const untilEl = document.getElementById('until-counter');
+
+  function update(){
+    const now = new Date();
+    const sinceDays = Math.floor((now - sinceDate)/86400000);
+    animateNumberSwap(sinceEl, sinceDays + ' يوماً معًا 🤍');
+
+    const untilMs = untilDate - now;
+    if(untilMs > 0){
+      const d = Math.floor(untilMs/86400000);
+      const h = Math.floor((untilMs%86400000)/3600000);
+      const m = Math.floor((untilMs%3600000)/60000);
+      const s = Math.floor((untilMs%60000)/1000);
+      animateNumberSwap(untilEl, `${d} يوم  ${h} س  ${m} د  ${s} ث`);
+    } else {
+      animateNumberSwap(untilEl, 'اليوم هو يومكِ 🎉');
+    }
+  }
+  update();
+  counterTimer = setInterval(update, 1000);
+  setTimeout(()=>document.getElementById('counter-continue').classList.add('show'), 1800);
+}
+document.getElementById('counter-continue').addEventListener('click', ()=>{
+  clearInterval(counterTimer);
+  runScene6();
+});
+
+/* ---------------------------------------------------------------------
+   9. SCENE 6 — TOUCH-DRIVEN HEARTS / ROSES / SPARKLES WITH PHYSICS
+   DOM-based (counts are small per tap) with a lightweight physics
+   step via Web Animations API — plays nicely with 60fps on mobile.
+   --------------------------------------------------------------------- */
+const HEART_GLYPHS = ['❤️','💗','🌹','🤍','✨'];
+
+function spawnPhysicsParticle(x, y){
+  const el = document.createElement('div');
+  el.className = 'spawned-particle';
+  el.textContent = HEART_GLYPHS[Math.floor(Math.random()*HEART_GLYPHS.length)];
+  const size = 14 + Math.random()*20;
+  el.style.fontSize = size + 'px';
+  el.style.left = (x - size/2) + 'px';
+  el.style.top = (y - size/2) + 'px';
+  document.body.appendChild(el);
+
+  const angle = Math.random()*Math.PI*2;
+  const dist = 60 + Math.random()*120;
+  const dx = Math.cos(angle)*dist;
+  const dy = -Math.abs(Math.sin(angle)*dist) - 60; // bias upward like a toss
+  const rot = (Math.random()-0.5)*260;
+  const dur = 1100 + Math.random()*900;
+
+  const anim = el.animate([
+    { transform:'translate(0,0) scale(.5) rotate(0deg)', opacity:1 },
+    { transform:`translate(${dx*0.5}px, ${dy*0.6}px) scale(1.1) rotate(${rot*0.5}deg)`, opacity:1, offset:0.4 },
+    { transform:`translate(${dx}px, ${dy + 140}px) scale(.8) rotate(${rot}deg)`, opacity:0 }
+  ], { duration: dur, easing:'cubic-bezier(.2,.7,.3,1)' });
+  anim.onfinish = ()=>el.remove();
+}
+
+function heartsSceneHandler(e){
+  const point = e.touches ? e.touches[0] : e;
+  SoundBox.play('heartbeat');
+  vibrate(18);
+  const burst = 5 + Math.floor(Math.random()*3);
+  for(let i=0;i<burst;i++){
+    setTimeout(()=>spawnPhysicsParticle(
+      point.clientX + (Math.random()*40-20),
+      point.clientY + (Math.random()*40-20)
+    ), i*55);
+  }
+}
+function runScene6(){
+  showScene('scene-hearts');
+  setTimeout(()=>document.getElementById('hearts-continue').classList.add('show'), 2200);
+  const scene = document.getElementById('scene-hearts');
+  scene.addEventListener('click', heartsSceneHandler);
+  scene.addEventListener('touchstart', heartsSceneHandler, { passive:true });
+}
+document.getElementById('hearts-continue').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  runScene7();
+});
+
+/* ---------------------------------------------------------------------
+   10. SCENE 7 — ENDING + FADE TO BLACK
+   --------------------------------------------------------------------- */
+function runScene7(){
+  showScene('scene-ending');
+  growSky(1.6);
+  const ids = ['e1','e2','e3','e4','e5'];
+  ids.forEach((id,i)=>{
+    setTimeout(()=>document.getElementById(id).classList.add('show'), 600 + i*1300);
+  });
+  const finalDelay = 600 + ids.length*1300 + 900;
+  setTimeout(()=>document.getElementById('final-eng').classList.add('show'), finalDelay);
+
+  // gentle, final cinematic fade to black — the last emotional beat
+  setTimeout(()=>{
+    document.getElementById('blackout').classList.add('show');
+  }, finalDelay + 4200);
+}
+</script>
+</body>
+</html>
